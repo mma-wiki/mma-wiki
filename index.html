@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아마추어 MMA 위키 — 자유롭게 등록하는 종합격투기 전적 백과</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .wiki-infobox th {
+      background-color: #1e293b;
+      color: #e2e8f0;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      width: 34%;
+      border-bottom: 1px solid #334155;
+      font-size: 0.85rem;
+    }
+    .wiki-infobox td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid #334155;
+      font-size: 0.85rem;
+      color: #f1f5f9;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="btn-home" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-600 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-950/50 shrink-0">
+            <i data-lucide="swords" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="leading-tight truncate">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-white group-hover:text-rose-400 transition-colors">아마추어 MMA 위키</span>
+            <span class="hidden sm:block text-[11px] text-slate-400">누구나 자유롭게 등록·편집하는 전적 백과</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Search Bar (Desktop) -->
+      <div class="hidden md:flex flex-1 max-w-md relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="global-search" type="text" placeholder="선수명, 링네임, 체육관, 체급 검색..."
+          class="w-full bg-slate-800/90 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent" />
+      </div>
+
+      <!-- Nav Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="nav-directory" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">선수 목록</span>
+        </button>
+        <button id="nav-recent" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">최근 바뀜</span>
+        </button>
+        <button id="btn-new-fighter" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition-colors flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>선수 등록</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Bar (Mobile) -->
+    <div class="md:hidden px-4 pb-3">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="mobile-search" type="text" placeholder="선수명, 링네임, 체육관 검색..."
+          class="w-full bg-slate-800/90 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6"></main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 bg-slate-900/60 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>로컬 체험 모드</span>
+        </span>
+        <span>아마추어 MMA 위키</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btn-db-config" class="hover:text-sky-400 underline underline-offset-2">Supabase DB 연결 설정</button>
+        <button id="btn-export-json" class="hover:text-slate-200 underline underline-offset-2">데이터 백업(JSON)</button>
+        <button id="btn-reset-data" class="hover:text-rose-400 underline underline-offset-2">초기 데이터 복원</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Container -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-panel" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden my-auto">
+      <!-- Dynamic Modal Content -->
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 text-sm shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // [배포 전 설정] 아래 두 곳에 본인의 Supabase Project URL과 anon key를 넣으세요.
+      // (비워두거나 그대로 두면 로컬 체험 모드로 동작하며, 하단 'DB 연결 설정'에서도 입력 가능합니다.)
+      // =========================================================================
+      const HARDCODED_SUPABASE_URL = '여기에_PROJECT_URL_입력';
+      const HARDCODED_SUPABASE_ANON_KEY = '여기에_ANON_PUBLIC_KEY_입력';
+
+      const STORAGE_KEY = 'amateur_mma_wiki_v1';
+      const DB_CONFIG_KEY = 'amateur_mma_wiki_db_cfg_v1';
+
+      const WEIGHT_CLASSES = [
+        '스트로급 (-52.2kg)',
+        '플라이급 (-56.7kg)',
+        '밴텀급 (-61.2kg)',
+        '페더급 (-65.8kg)',
+        '라이트급 (-70.3kg)',
+        '웰터급 (-77.1kg)',
+        '미들급 (-83.9kg)',
+        '라이트헤비급 (-93.0kg)',
+        '헤비급 (-120.2kg)',
+        '계약체중'
+      ];
+
+      const INITIAL_DATA = {
+        fighters: [
+          {
+            id: 'f-1',
+            name: '김태훈',
+            ringName: '스틸 해머',
+            birthYear: '2001',
+            height: '176cm',
+            reach: '180cm',
+            weightClass: '라이트급 (-70.3kg)',
+            team: '천안 팀 피니시',
+            baseStyle: '레슬링 / 복싱',
+            verified: true,
+            bio: '충남 천안을 기반으로 활동하는 아마추어 라이트급 파이터. 탄탄한 레슬링 테이크다운 디펜스와 묵직한 오른손 훅이 주무기다. 국내 여러 세미프로 및 아마추어 리그에서 꾸준히 전적을 쌓고 있다.',
+            styleNotes: '1라운드 초반 탐색전 이후 케이지 압박을 통해 클린치 및 그라운드 앤 파운드를 선호한다. 체력 안배가 뛰어나 3라운드 판정 승부에서도 강한 모습을 보인다.',
+            bouts: [
+              {
+                id: 'b-101',
+                result: 'WIN',
+                opponent: '박준서',
+                method: 'TKO (파운딩)',
+                round: '2R 02:14',
+                event: 'KMMA 아마추어 챌린지 14',
+                date: '2026-10-18',
+                videoUrl: 'https://www.youtube.com'
+              },
+              {
+                id: 'b-102',
+                result: 'WIN',
+                opponent: '이민규',
+                method: '판정 (3-0 전원일치)',
+                round: '3R 03:00',
+                event: '센트럴리그 82회',
+                date: '2026-06-21',
+                videoUrl: ''
+              },
+              {
+                id: 'b-103',
+                result: 'LOSS',
+                opponent: '정우성',
+                method: '서브미션 (리어네이키드 초크)',
+                round: '1R 02:45',
+                event: '블랙컴뱃 아마추어 오픈',
+                date: '2025-11-09',
+                videoUrl: ''
+              }
+            ],
+            revisions: [
+              {
+                id: 'r-1',
+                timestamp: '2026-10-19 14:22',
+                author: '김태훈(본인)',
+                summary: 'KMMA 아마추어 챌린지 14 TKO 승리 전적 추가'
+              },
+              {
+                id: 'r-0',
+                timestamp: '2026-06-22 10:05',
+                author: '천안관원',
+                summary: '선수 문서 최초 생성 및 센트럴리그 전적 등록'
+              }
+            ]
+          },
+          {
+            id: 'f-2',
+            name: '이서진',
+            ringName: '나이트 스파이더',
+            birthYear: '2003',
+            height: '169cm',
+            reach: '173cm',
+            weightClass: '밴텀급 (-61.2kg)',
+            team: '서울 서브미션 랩',
+            baseStyle: '브라질리언 주짓수 (퍼플벨트)',
+            verified: true,
+            bio: '주짓수 베이스의 그래플러로, 하위 포지션에서도 끊임없이 트라이앵글 초크와 암바를 노리는 공격적인 스타일을 구사한다.',
+            styleNotes: '타격 거리를 좁힌 뒤 싱글렉 테이크다운으로 그라운드로 끌고 가는 패턴이 정교하다.',
+            bouts: [
+              {
+                id: 'b-201',
+                result: 'WIN',
+                opponent: '최현우',
+                method: '서브미션 (트라이앵글 초크)',
+                round: '1R 01:52',
+                event: 'AFC 아마추어 리그 9',
+                date: '2026-09-12',
+                videoUrl: 'https://www.youtube.com'
+              },
+              {
+                id: 'b-202',
+                result: 'WIN',
+                opponent: '강동훈',
+                method: '서브미션 (암바)',
+                round: '2R 01:11',
+                event: 'KMMA 아마추어 챌린지 12',
+                date: '2026-04-05',
+                videoUrl: ''
+              }
+            ],
+            revisions: [
+              {
+                id: 'r-201',
+                timestamp: '2026-09-13 09:40',
+                author: '주짓수매니아',
+                summary: 'AFC 아마추어 리그 9 경기 영상 링크 및 전적 업데이트'
+              }
+            ]
+          },
+          {
+            id: 'f-3',
+            name: '박도현',
+            ringName: '스톰 킥',
+            birthYear: '1999',
+            height: '181cm',
+            reach: '185cm',
+            weightClass: '웰터급 (-77.1kg)',
+            team: '부산 무에타이 짐',
+            baseStyle: '무에타이 / 킥복싱',
+            verified: false,
+            bio: '입식 타격 아마추어 대회 다수 우승 후 MMA로 전향한 타격가. 날카로운 레그킥과 클린치 니킥이 강점이다.',
+            styleNotes: '스탠딩 타격 거리를 유지하며 아웃파이팅을 구사한다. 최근 레슬링 방어 훈련에 집중하고 있다.',
+            bouts: [
+              {
+                id: 'b-301',
+                result: 'DRAW',
+                opponent: '한재민',
+                method: '판정 (무승부 1-0)',
+                round: '3R 03:00',
+                event: '영남권 아마추어 MMA 페스타',
+                date: '2026-08-30',
+                videoUrl: ''
+              },
+              {
+                id: 'b-302',
+                result: 'WIN',
+                opponent: '윤석환',
+                method: 'KO (하이킥)',
+                round: '1R 00:48',
+                event: '부산 오픈 파이트 나이트',
+                date: '2026-03-15',
+                videoUrl: ''
+              }
+            ],
+            revisions: [
+              {
+                id: 'r-301',
+                timestamp: '2026-08-31 18:10',
+                author: '박도현',
+                summary: '영남권 페스타 무승부 전적 직접 등록'
+              }
+            ]
+          }
+        ]
+      };
+
+      let sb = null;
+      let useSupabase = false;
+
+      let state = {
+        fighters: [],
+        view: 'home', // 'home' | 'directory' | 'recent' | 'fighter'
+        selectedFighterId: null,
+        fighterTab: 'overview', // 'overview' | 'history'
+        searchQuery: '',
+        filterWeight: 'ALL',
+        loading: false
+      };
+
+      function getDbConfig() {
+        if (
+          HARDCODED_SUPABASE_URL.startsWith('https://') &&
+          HARDCODED_SUPABASE_ANON_KEY &&
+          !HARDCODED_SUPABASE_ANON_KEY.includes('여기에_')
+        ) {
+          return { url: HARDCODED_SUPABASE_URL.trim(), key: HARDCODED_SUPABASE_ANON_KEY.trim() };
+        }
+        try {
+          const saved = localStorage.getItem(DB_CONFIG_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed.url && parsed.url.startsWith('https://') && parsed.key) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function initSupabase() {
+        const cfg = getDbConfig();
+        if (cfg && window.supabase && typeof window.supabase.createClient === 'function') {
+          try {
+            sb = window.supabase.createClient(cfg.url, cfg.key);
+            useSupabase = true;
+          } catch (e) {
+            sb = null;
+            useSupabase = false;
+          }
+        } else {
+          sb = null;
+          useSupabase = false;
+        }
+        updateDbStatusBadge();
+      }
+
+      function updateDbStatusBadge() {
+        const badge = document.getElementById('db-status-badge');
+        if (!badge) return;
+        if (useSupabase) {
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Supabase DB 연결됨</span>';
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-700/60';
+        } else {
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>로컬 체험 모드</span>';
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+        }
+      }
+
+      function formatIsoTimestamp(isoStr) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return isoStr;
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      async function loadState() {
+        if (useSupabase && sb) {
+          state.loading = true;
+          render();
+          try {
+            const { data, error } = await sb
+              .from('fighters')
+              .select('*, bouts(*), revisions(*)')
+              .order('created_at', { ascending: false });
+
+            if (error) throw error;
+
+            state.fighters = (data || []).map(f => ({
+              id: f.id,
+              name: f.name,
+              ringName: f.ring_name || '',
+              birthYear: f.birth_year || '',
+              height: f.height || '',
+              reach: f.reach || '',
+              weightClass: f.weight_class,
+              team: f.team || '',
+              baseStyle: f.base_style || '종합격투기',
+              verified: Boolean(f.verified),
+              bio: f.bio || '',
+              styleNotes: f.style_notes || '',
+              bouts: (f.bouts || []).map(b => ({
+                id: b.id,
+                result: b.result,
+                opponent: b.opponent,
+                method: b.method,
+                round: b.round || '',
+                event: b.event,
+                date: b.bout_date,
+                videoUrl: b.video_url || ''
+              })),
+              revisions: (f.revisions || [])
+                .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
+                .map(r => ({
+                  id: r.id,
+                  timestamp: formatIsoTimestamp(r.created_at),
+                  author: r.author || '익명',
+                  summary: r.summary
+                }))
+            }));
+            state.loading = false;
+            render();
+            return;
+          } catch (err) {
+            console.error(err);
+            showToast('Supabase 연결 오류: 로컬 모드로 전환합니다.');
+            useSupabase = false;
+            updateDbStatusBadge();
+            state.loading = false;
+          }
+        }
+
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.fighters) && parsed.fighters.length > 0) {
+              state.fighters = parsed.fighters;
+              render();
+              return;
+            }
+          }
+        } catch (e) {}
+        state.fighters = JSON.parse(JSON.stringify(INITIAL_DATA.fighters));
+        render();
+      }
+
+      function saveLocalState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ fighters: state.fighters }));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        msgEl.textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 3000);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getRecordStats(bouts) {
+        let w = 0, l = 0, d = 0, ko = 0, sub = 0, dec = 0;
+        (bouts || []).forEach(b => {
+          if (b.result === 'WIN') {
+            w++;
+            const m = (b.method || '').toUpperCase();
+            if (m.includes('KO') || m.includes('TKO')) ko++;
+            else if (m.includes('서브미션') || m.includes('SUB') || m.includes('초크') || m.includes('암바')) sub++;
+            else dec++;
+          } else if (b.result === 'LOSS') l++;
+          else d++;
+        });
+        return { w, l, d, ko, sub, dec, total: w + l + d };
+      }
+
+      function nowTimestamp() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function openModal(html) {
+        const backdrop = document.getElementById('modal-backdrop');
+        const panel = document.getElementById('modal-panel');
+        panel.innerHTML = html;
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById('modal-backdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+
+      function renderResultBadge(result) {
+        if (result === 'WIN') {
+          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">승 (WIN)</span>';
+        }
+        if (result === 'LOSS') {
+          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">패 (LOSS)</span>';
+        }
+        if (result === 'DRAW') {
+          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">무 (DRAW)</span>';
+        }
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-700 text-slate-300">무효 (NC)</span>';
+      }
+
+      function getFilteredFighters() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.fighters.filter(f => {
+          const matchesWeight = state.filterWeight === 'ALL' || f.weightClass === state.filterWeight;
+          if (!matchesWeight) return false;
+          if (!q) return true;
+          return (
+            (f.name || '').toLowerCase().includes(q) ||
+            (f.ringName || '').toLowerCase().includes(q) ||
+            (f.team || '').toLowerCase().includes(q) ||
+            (f.weightClass || '').toLowerCase().includes(q) ||
+            (f.baseStyle || '').toLowerCase().includes(q)
+          );
+        });
+      }
+
+      function renderHome() {
+        const totalFighters = state.fighters.length;
+        const totalBouts = state.fighters.reduce((acc, f) => acc + (f.bouts ? f.bouts.length : 0), 0);
+        const recentRevs = [];
+        state.fighters.forEach(f => {
+          (f.revisions || []).forEach(r => {
+            recentRevs.push({ ...r, fighterId: f.id, fighterName: f.name });
+          });
+        });
+        recentRevs.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+
+        const featured = getFilteredFighters();
+
+        return `
+          <!-- Hero Banner -->
+          <section class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/40 border border-slate-800 p-6 sm:p-8 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs font-semibold mb-3">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>해외 사이트처럼 까다로운 승인 절차 없이 바로 등록</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-3">
+                  대한민국 아마추어 종합격투기 전적 위키
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+                  나무위키·위키백과처럼 선수 본인이나 관원, 팬 누구나 자유롭게 아마추어 MMA 선수 문서를 만들고 경기 전적을 기록할 수 있습니다. 경기 영상 링크를 첨부해 신뢰도를 높이고 편집 기록으로 투명하게 관리하세요.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                  <button data-action="open-new-fighter" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold flex items-center gap-2 transition-colors shadow-lg shadow-rose-950/40">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>내 전적 / 새 선수 등록하기</span>
+                  </button>
+                  <button data-action="go-directory" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-semibold border border-slate-700 flex items-center gap-2 transition-colors">
+                    <i data-lucide="list" class="w-4 h-4"></i>
+                    <span>전체 선수 둘러보기</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Stats -->
+              <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-center">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-white">${totalFighters}</div>
+                  <div class="text-xs text-slate-400 mt-1">등록된 선수</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-center">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-rose-400">${totalBouts}</div>
+                  <div class="text-xs text-slate-400 mt-1">누적 경기 기록</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-center">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400">${recentRevs.length}</div>
+                  <div class="text-xs text-slate-400 mt-1">문서 편집 횟수</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Fighter Cards -->
+            <div class="lg:col-span-2 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                  <i data-lucide="flame" class="w-5 h-5 text-rose-500"></i>
+                  <span>등록된 아마추어 파이터 ${state.searchQuery ? `(검색: "${escapeHtml(state.searchQuery)}")` : ''}</span>
+                </h2>
+                <select id="weight-filter" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs sm:text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                  <option value="ALL" ${state.filterWeight === 'ALL' ? 'selected' : ''}>전체 체급</option>
+                  ${WEIGHT_CLASSES.map(w => `<option value="${escapeHtml(w)}" ${state.filterWeight === w ? 'selected' : ''}>${escapeHtml(w)}</option>`).join('')}
+                </select>
+              </div>
+
+              ${featured.length === 0 ? `
+                <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-8 text-center">
+                  <p class="text-slate-400 text-sm mb-3">등록되었거나 검색 조건에 맞는 선수가 아직 없습니다.</p>
+                  <button data-action="open-new-fighter" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">첫 번째 선수 문서 만들기</button>
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  ${featured.map(f => {
+                    const stats = getRecordStats(f.bouts);
+                    return `
+                      <div data-action="view-fighter" data-id="${f.id}" class="cursor-pointer group rounded-xl bg-slate-900 border border-slate-800 hover:border-rose-500/60 p-5 transition-all hover:shadow-lg hover:shadow-rose-950/20 flex flex-col justify-between">
+                        <div>
+                          <div class="flex items-start justify-between gap-2 mb-2">
+                            <div>
+                              <h3 class="text-base font-bold text-white group-hover:text-rose-400 transition-colors flex items-center gap-1.5">
+                                ${escapeHtml(f.name)}
+                                ${f.verified ? '<span title="영상/대회 검증됨" class="text-sky-400"><i data-lucide="badge-check" class="w-4 h-4 inline"></i></span>' : ''}
+                              </h3>
+                              <p class="text-xs text-slate-400">${f.ringName ? `"${escapeHtml(f.ringName)}" · ` : ''}${escapeHtml(f.team || '소속 미정')}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100 shrink-0">
+                              ${stats.w}승 ${stats.l}패${stats.d > 0 ? ` ${stats.d}무` : ''}
+                            </span>
+                          </div>
+                          <div class="flex flex-wrap gap-1.5 mb-3">
+                            <span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 text-[11px] font-medium border border-rose-500/20">${escapeHtml(f.weightClass)}</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">${escapeHtml(f.baseStyle || '종합격투기')}</span>
+                          </div>
+                          <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${escapeHtml(f.bio)}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                          <span>전적 ${stats.total}전</span>
+                          <span class="text-rose-400 font-medium group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                            문서 보기 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                          </span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- Sidebar: Recent Wiki Edits -->
+            <aside class="space-y-4">
+              <div class="rounded-xl bg-slate-900 border border-slate-800 p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+                    <span>최근 바뀜</span>
+                  </h2>
+                  <button data-action="go-recent" class="text-xs text-rose-400 hover:underline">전체 보기</button>
+                </div>
+                <div class="space-y-3">
+                  ${recentRevs.length === 0 ? '<p class="text-xs text-slate-500">아직 편집 기록이 없습니다.</p>' : recentRevs.slice(0, 6).map(r => `
+                    <div data-action="view-fighter" data-id="${r.fighterId}" class="cursor-pointer p-3 rounded-lg bg-slate-950/60 border border-slate-800/80 hover:border-slate-700 transition-colors">
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-xs font-bold text-rose-400">${escapeHtml(r.fighterName)}</span>
+                        <span class="text-[11px] text-slate-500">${escapeHtml(r.timestamp)}</span>
+                      </div>
+                      <p class="text-xs text-slate-300 leading-snug">${escapeHtml(r.summary)}</p>
+                      <p class="text-[11px] text-slate-500 mt-1">편집자: ${escapeHtml(r.author)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-5 text-xs text-slate-300 space-y-2 leading-relaxed">
+                <h3 class="font-bold text-white text-sm flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                  <span>위키 전적 등록 가이드</span>
+                </h3>
+                <p>1. 선수 본인, 팀원, 팬 누구나 문서를 생성하고 전적을 추가할 수 있습니다.</p>
+                <p>2. 경기 영상(유튜브, 인스타 등)이나 대회 결과 링크를 함께 넣으면 <span class="text-sky-400 font-semibold">커뮤니티 검증</span> 배지를 받을 수 있습니다.</p>
+                <p>3. 모든 수정 내역은 '편집 역사'에 기록됩니다.</p>
+              </div>
+            </aside>
+          </div>
+        `;
+      }
+
+      function renderDirectory() {
+        const list = getFilteredFighters();
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+              <h1 class="text-2xl font-extrabold text-white">전체 선수 목록</h1>
+              <p class="text-sm text-slate-400 mt-0.5">총 ${list.length}명의 아마추어 MMA 선수가 등록되어 있습니다.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="weight-filter" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="ALL" ${state.filterWeight === 'ALL' ? 'selected' : ''}>전체 체급</option>
+                ${WEIGHT_CLASSES.map(w => `<option value="${escapeHtml(w)}" ${state.filterWeight === w ? 'selected' : ''}>${escapeHtml(w)}</option>`).join('')}
+              </select>
+              <button data-action="open-new-fighter" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">
+                + 새 선수 등록
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-800 bg-slate-900 overflow-hidden">
+            <div class="overflow-x-auto scrollbar-thin">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 bg-slate-950/60 text-xs text-slate-400 uppercase">
+                    <th class="py-3.5 px-4 font-semibold">선수명</th>
+                    <th class="py-3.5 px-4 font-semibold">체급</th>
+                    <th class="py-3.5 px-4 font-semibold">소속 체육관</th>
+                    <th class="py-3.5 px-4 font-semibold">주 베이스</th>
+                    <th class="py-3.5 px-4 font-semibold">아마추어 전적</th>
+                    <th class="py-3.5 px-4 font-semibold text-right">상태</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80 text-sm">
+                  ${list.length === 0 ? `
+                    <tr><td colspan="6" class="py-10 text-center text-slate-400">일치하는 선수가 없습니다.</td></tr>
+                  ` : list.map(f => {
+                    const s = getRecordStats(f.bouts);
+                    return `
+                      <tr data-action="view-fighter" data-id="${f.id}" class="cursor-pointer hover:bg-slate-800/50 transition-colors">
+                        <td class="py-3.5 px-4">
+                          <div class="font-bold text-white">${escapeHtml(f.name)}</div>
+                          ${f.ringName ? `<div class="text-xs text-slate-400">"${escapeHtml(f.ringName)}"</div>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-300">${escapeHtml(f.weightClass)}</td>
+                        <td class="py-3.5 px-4 text-slate-300">${escapeHtml(f.team || '-')}</td>
+                        <td class="py-3.5 px-4 text-slate-400 text-xs">${escapeHtml(f.baseStyle || '-')}</td>
+                        <td class="py-3.5 px-4 font-bold text-white">${s.w}승 ${s.l}패${s.d > 0 ? ` ${s.d}무` : ''}</td>
+                        <td class="py-3.5 px-4 text-right">
+                          ${f.verified
+                            ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-sky-500/15 text-sky-400 border border-sky-500/30">검증됨</span>'
+                            : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-slate-800 text-slate-400 border border-slate-700">자유등록</span>'}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRecentChanges() {
+        const allRevs = [];
+        state.fighters.forEach(f => {
+          (f.revisions || []).forEach(r => {
+            allRevs.push({ ...r, fighterId: f.id, fighterName: f.name });
+          });
+        });
+        allRevs.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+
+        return `
+          <div class="max-w-4xl mx-auto">
+            <h1 class="text-2xl font-extrabold text-white mb-1">최근 바뀜 (편집 기록)</h1>
+            <p class="text-sm text-slate-400 mb-6">위키 내 모든 선수 문서 생성 및 전적 수정 이력이 실시간으로 기록됩니다.</p>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 divide-y divide-slate-800">
+              ${allRevs.length === 0 ? '<p class="p-8 text-center text-slate-400 text-sm">편집 기록이 없습니다.</p>' : allRevs.map(r => `
+                <div data-action="view-fighter" data-id="${r.fighterId}" class="cursor-pointer p-4 hover:bg-slate-800/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="font-bold text-rose-400 text-sm">${escapeHtml(r.fighterName)}</span>
+                      <span class="text-xs text-slate-500">·</span>
+                      <span class="text-xs text-slate-300">${escapeHtml(r.summary)}</span>
+                    </div>
+                    <div class="text-xs text-slate-500">편집자: ${escapeHtml(r.author)}</div>
+                  </div>
+                  <div class="text-xs text-slate-400 shrink-0 font-mono">${escapeHtml(r.timestamp)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderFighterDetail() {
+        const f = state.fighters.find(x => x.id === state.selectedFighterId);
+        if (!f) {
+          state.view = 'home';
+          return renderHome();
+        }
+        const stats = getRecordStats(f.bouts);
+        const bouts = [...(f.bouts || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        return `
+          <!-- Breadcrumb & Top Wiki Actions -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-800">
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <button data-action="go-home" class="hover:text-white">홈</button>
+              <span>/</span>
+              <button data-action="go-directory" class="hover:text-white">선수 목록</button>
+              <span>/</span>
+              <span class="text-slate-200 font-semibold">${escapeHtml(f.name)}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-action="switch-fighter-tab" data-tab="overview" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.fighterTab === 'overview' ? 'bg-slate-800 text-white border border-slate-700' : 'text-slate-400 hover:text-white'}">
+                문서 보기
+              </button>
+              <button data-action="switch-fighter-tab" data-tab="history" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.fighterTab === 'history' ? 'bg-slate-800 text-white border border-slate-700' : 'text-slate-400 hover:text-white'} flex items-center gap-1">
+                <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                <span>편집 역사 (${(f.revisions || []).length})</span>
+              </button>
+              <button data-action="open-edit-fighter" data-id="${f.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                <span>문서 편집</span>
+              </button>
+              <button data-action="open-add-bout" data-id="${f.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>전적 추가</span>
+              </button>
+            </div>
+          </div>
+
+          ${state.fighterTab === 'history' ? `
+            <div class="max-w-4xl">
+              <h1 class="text-2xl font-extrabold text-white mb-4">${escapeHtml(f.name)} — 편집 역사</h1>
+              <div class="rounded-xl border border-slate-800 bg-slate-900 divide-y divide-slate-800">
+                ${(f.revisions || []).map((r, idx) => `
+                  <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-xs font-mono text-slate-300">r${(f.revisions || []).length - idx}</span>
+                        <span class="text-sm font-semibold text-white">${escapeHtml(r.summary)}</span>
+                      </div>
+                      <p class="text-xs text-slate-400 mt-1">편집자: ${escapeHtml(r.author)}</p>
+                    </div>
+                    <span class="text-xs font-mono text-slate-400">${escapeHtml(r.timestamp)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <!-- Namuwiki-style 2-Column Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+              <!-- Right/Top Infobox -->
+              <div class="lg:order-2 rounded-xl border border-slate-700 bg-slate-900 overflow-hidden shadow-lg">
+                <div class="bg-gradient-to-r from-rose-700 to-orange-600 px-4 py-3 text-center">
+                  <div class="text-lg font-extrabold text-white">${escapeHtml(f.name)}</div>
+                  ${f.ringName ? `<div class="text-xs text-rose-100 font-medium">${escapeHtml(f.ringName)}</div>` : ''}
+                </div>
+
+                <!-- Record Summary Box -->
+                <div class="p-4 bg-slate-950/60 border-b border-slate-800">
+                  <div class="text-center mb-2">
+                    <span class="text-xs text-slate-400 block">아마추어 MMA 통산 전적</span>
+                    <span class="text-2xl font-extrabold text-white tracking-tight">
+                      ${stats.total}전 ${stats.w}승 ${stats.l}패${stats.d > 0 ? ` ${stats.d}무` : ''}
+                    </span>
+                  </div>
+                  ${stats.w > 0 ? `
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] mt-3">
+                      <div class="bg-slate-900 border border-slate-800 rounded p-1.5">
+                        <div class="font-bold text-rose-400">${stats.ko}</div>
+                        <div class="text-slate-400">KO/TKO</div>
+                      </div>
+                      <div class="bg-slate-900 border border-slate-800 rounded p-1.5">
+                        <div class="font-bold text-sky-400">${stats.sub}</div>
+                        <div class="text-slate-400">서브미션</div>
+                      </div>
+                      <div class="bg-slate-900 border border-slate-800 rounded p-1.5">
+                        <div class="font-bold text-emerald-400">${stats.dec}</div>
+                        <div class="text-slate-400">판정</div>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <table class="w-full wiki-infobox border-collapse">
+                  <tbody>
+                    <tr><th>본명</th><td>${escapeHtml(f.name)}</td></tr>
+                    <tr><th>출생</th><td>${escapeHtml(f.birthYear ? `${f.birthYear}년생` : '미상')}</td></tr>
+                    <tr><th>신체</th><td>${escapeHtml(f.height || '-')} / 리치 ${escapeHtml(f.reach || '-')}</td></tr>
+                    <tr><th>체급</th><td>${escapeHtml(f.weightClass)}</td></tr>
+                    <tr><th>소속팀</th><td>${escapeHtml(f.team || '무소속')}</td></tr>
+                    <tr><th>주 베이스</th><td>${escapeHtml(f.baseStyle || '종합격투기')}</td></tr>
+                    <tr>
+                      <th>신뢰도</th>
+                      <td>
+                        ${f.verified
+                          ? '<span class="text-sky-400 font-semibold">커뮤니티 검증됨</span>'
+                          : '<button data-action="toggle-verify" data-id="' + f.id + '" class="text-amber-400 hover:underline text-left">자유등록 (검증 전환하기)</button>'}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Main Article Column -->
+              <div class="lg:col-span-2 lg:order-1 space-y-6">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <h1 class="text-3xl font-extrabold text-white">${escapeHtml(f.name)}</h1>
+                    ${f.verified
+                      ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center gap-1"><i data-lucide="badge-check" class="w-3.5 h-3.5"></i> 검증됨</span>'
+                      : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">자유 등록 문서</span>'}
+                  </div>
+                  <p class="text-xs text-slate-400">마지막 편집: ${escapeHtml((f.revisions && f.revisions[0]) ? `${f.revisions[0].timestamp} (${f.revisions[0].author})` : '방금 전')}</p>
+                </div>
+
+                <!-- TOC Box -->
+                <div class="inline-block rounded-lg border border-slate-800 bg-slate-900/80 px-4 py-3 text-xs space-y-1">
+                  <div class="font-bold text-slate-200 mb-1.5">목차</div>
+                  <div class="text-rose-400">1. 개요</div>
+                  <div class="text-rose-400">2. 파이팅 스타일</div>
+                  <div class="text-rose-400">3. 아마추어 종합격투기 전적 (${bouts.length}전)</div>
+                </div>
+
+                <!-- Section 1 -->
+                <section class="space-y-2">
+                  <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h2 class="text-xl font-bold text-white">1. 개요</h2>
+                    <button data-action="open-edit-fighter" data-id="${f.id}" class="text-xs text-slate-400 hover:text-rose-400">[편집]</button>
+                  </div>
+                  <p class="text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(f.bio || '아직 작성된 개요가 없습니다. [편집] 버튼을 눌러 내용을 추가해보세요.')}</p>
+                </section>
+
+                <!-- Section 2 -->
+                <section class="space-y-2">
+                  <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h2 class="text-xl font-bold text-white">2. 파이팅 스타일</h2>
+                    <button data-action="open-edit-fighter" data-id="${f.id}" class="text-xs text-slate-400 hover:text-rose-400">[편집]</button>
+                  </div>
+                  <p class="text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(f.styleNotes || '아직 작성된 파이팅 스타일 정보가 없습니다.')}</p>
+                </section>
+
+                <!-- Section 3: Fight Record Table -->
+                <section class="space-y-3">
+                  <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h2 class="text-xl font-bold text-white">3. 아마추어 종합격투기 전적</h2>
+                    <button data-action="open-add-bout" data-id="${f.id}" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-1">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i> 전적 추가
+                    </button>
+                  </div>
+
+                  <div class="rounded-xl border border-slate-800 bg-slate-900 overflow-hidden">
+                    <div class="overflow-x-auto scrollbar-thin">
+                      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                          <tr class="bg-slate-950/70 border-b border-slate-800 text-slate-400">
+                            <th class="py-3 px-3.5 font-semibold">결과</th>
+                            <th class="py-3 px-3.5 font-semibold">상대 선수</th>
+                            <th class="py-3 px-3.5 font-semibold">승패 방식</th>
+                            <th class="py-3 px-3.5 font-semibold">라운드/시간</th>
+                            <th class="py-3 px-3.5 font-semibold">대회명</th>
+                            <th class="py-3 px-3.5 font-semibold">날짜</th>
+                            <th class="py-3 px-3.5 font-semibold text-right">증빙/관리</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/80">
+                          ${bouts.length === 0 ? `
+                            <tr>
+                              <td colspan="7" class="py-8 text-center text-slate-400">
+                                등록된 전적이 없습니다. 상단의 '전적 추가' 버튼을 눌러 첫 경기를 기록하세요.
+                              </td>
+                            </tr>
+                          ` : bouts.map(b => `
+                            <tr class="hover:bg-slate-800/40">
+                              <td class="py-3 px-3.5 whitespace-nowrap">${renderResultBadge(b.result)}</td>
+                              <td class="py-3 px-3.5 font-bold text-white whitespace-nowrap">${escapeHtml(b.opponent)}</td>
+                              <td class="py-3 px-3.5 text-slate-200">${escapeHtml(b.method)}</td>
+                              <td class="py-3 px-3.5 text-slate-300 whitespace-nowrap">${escapeHtml(b.round || '-')}</td>
+                              <td class="py-3 px-3.5 text-slate-300">${escapeHtml(b.event)}</td>
+                              <td class="py-3 px-3.5 text-slate-400 whitespace-nowrap font-mono text-xs">${escapeHtml(b.date)}</td>
+                              <td class="py-3 px-3.5 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-2">
+                                  ${b.videoUrl ? `<a href="${escapeHtml(b.videoUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300" title="경기 영상 보기"><i data-lucide="video" class="w-4 h-4"></i></a>` : ''}
+                                  <button data-action="delete-bout" data-fighter="${f.id}" data-bout="${b.id}" class="text-slate-500 hover:text-rose-400" title="전적 삭제">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          `).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          `}
+        `;
+      }
+
+      function render() {
+        const main = document.getElementById('app-main');
+        if (state.loading) {
+          main.innerHTML = '<div class="py-20 text-center text-slate-400 text-sm">데이터를 불러오는 중입니다...</div>';
+          return;
+        }
+        if (state.view === 'home') main.innerHTML = renderHome();
+        else if (state.view === 'directory') main.innerHTML = renderDirectory();
+        else if (state.view === 'recent') main.innerHTML = renderRecentChanges();
+        else if (state.view === 'fighter') main.innerHTML = renderFighterDetail();
+
+        if (window.lucide) lucide.createIcons();
+
+        const wf = document.getElementById('weight-filter');
+        if (wf) {
+          wf.addEventListener('change', e => {
+            state.filterWeight = e.target.value;
+            render();
+          });
+        }
+      }
+
+      function openNewFighterModal() {
+        openModal(`
+          <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">새 아마추어 선수 등록</h3>
+            <button data-action="close-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="form-new-fighter" class="p-6 space-y-4 text-sm max-h-[80vh] overflow-y-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">선수명 (실명) *</label>
+                <input name="name" required placeholder="예: 홍길동" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">링네임 (별명)</label>
+                <input name="ringName" placeholder="예: 코리안 타이거" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">주 체급 *</label>
+                <select name="weightClass" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                  ${WEIGHT_CLASSES.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">소속 체육관 (팀)</label>
+                <input name="team" placeholder="예: 천안 MMA 짐" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">출생연도</label>
+                <input name="birthYear" placeholder="예: 2002" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">신장 / 리치</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <input name="height" placeholder="175cm" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+                  <input name="reach" placeholder="178cm" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">주 베이스 (스타일)</label>
+              <input name="baseStyle" placeholder="예: 복싱, 레슬링, 주짓수 등" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">선수 개요 (소개)</label>
+              <textarea name="bio" rows="3" placeholder="선수의 활동 지역, 경력, 특징을 자유롭게 적어주세요." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">작성자 닉네임</label>
+              <input name="author" value="익명파이터" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+            </div>
+            <div class="pt-2 flex justify-end gap-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">취소</button>
+              <button type="submit" class="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold">문서 생성하기</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('form-new-fighter').addEventListener('submit', async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const payload = {
+            name: fd.get('name').trim(),
+            ringName: fd.get('ringName').trim(),
+            birthYear: fd.get('birthYear').trim(),
+            height: fd.get('height').trim(),
+            reach: fd.get('reach').trim(),
+            weightClass: fd.get('weightClass'),
+            team: fd.get('team').trim(),
+            baseStyle: fd.get('baseStyle').trim() || '종합격투기',
+            bio: fd.get('bio').trim()
+          };
+          const author = fd.get('author').trim() || '익명';
+
+          if (useSupabase && sb) {
+            try {
+              const { data, error } = await sb
+                .from('fighters')
+                .insert([{
+                  name: payload.name,
+                  ring_name: payload.ringName,
+                  birth_year: payload.birthYear,
+                  height: payload.height,
+                  reach: payload.reach,
+                  weight_class: payload.weightClass,
+                  team: payload.team,
+                  base_style: payload.baseStyle,
+                  bio: payload.bio
+                }])
+                .select()
+                .single();
+              if (error) throw error;
+
+              await sb.from('revisions').insert([{
+                fighter_id: data.id,
+                author,
+                summary: '새 선수 문서 최초 생성'
+              }]);
+
+              closeModal();
+              state.view = 'fighter';
+              state.selectedFighterId = data.id;
+              state.fighterTab = 'overview';
+              await loadState();
+              showToast(`${payload.name} 선수 문서가 DB에 등록되었습니다!`);
+              return;
+            } catch (err) {
+              console.error(err);
+              showToast('DB 저장 중 오류가 발생했습니다.');
+              return;
+            }
+          }
+
+          const id = 'f-' + Date.now();
+          state.fighters.unshift({
+            id,
+            ...payload,
+            verified: false,
+            styleNotes: '',
+            bouts: [],
+            revisions: [{ id: 'r-' + Date.now(), timestamp: nowTimestamp(), author, summary: '새 선수 문서 최초 생성' }]
+          });
+          saveLocalState();
+          closeModal();
+          state.view = 'fighter';
+          state.selectedFighterId = id;
+          state.fighterTab = 'overview';
+          render();
+          showToast(`${payload.name} 선수 문서가 등록되었습니다!`);
+        });
+      }
+
+      function openEditFighterModal(fighterId) {
+        const f = state.fighters.find(x => x.id === fighterId);
+        if (!f) return;
+        openModal(`
+          <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">${escapeHtml(f.name)} — 문서 편집</h3>
+            <button data-action="close-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="form-edit-fighter" class="p-6 space-y-4 text-sm max-h-[80vh] overflow-y-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">링네임</label>
+                <input name="ringName" value="${escapeHtml(f.ringName)}" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">체급</label>
+                <select name="weightClass" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                  ${WEIGHT_CLASSES.map(w => `<option value="${escapeHtml(w)}" ${f.weightClass === w ? 'selected' : ''}>${escapeHtml(w)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">소속 체육관</label>
+                <input name="team" value="${escapeHtml(f.team)}" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">주 베이스</label>
+                <input name="baseStyle" value="${escapeHtml(f.baseStyle)}" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">1. 개요</label>
+              <textarea name="bio" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">${escapeHtml(f.bio)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">2. 파이팅 스타일</label>
+              <textarea name="styleNotes" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">${escapeHtml(f.styleNotes)}</textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">편집 요약 *</label>
+                <input name="summary" required placeholder="예: 소속팀 및 파이팅 스타일 보완" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">편집자 닉네임</label>
+                <input name="author" value="위키편집자" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+            </div>
+            <div class="pt-2 flex justify-end gap-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">취소</button>
+              <button type="submit" class="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold">저장하기</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('form-edit-fighter').addEventListener('submit', async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const updated = {
+            ringName: fd.get('ringName').trim(),
+            weightClass: fd.get('weightClass'),
+            team: fd.get('team').trim(),
+            baseStyle: fd.get('baseStyle').trim(),
+            bio: fd.get('bio').trim(),
+            styleNotes: fd.get('styleNotes').trim()
+          };
+          const author = fd.get('author').trim() || '익명';
+          const summary = fd.get('summary').trim();
+
+          if (useSupabase && sb) {
+            try {
+              const { error } = await sb
+                .from('fighters')
+                .update({
+                  ring_name: updated.ringName,
+                  weight_class: updated.weightClass,
+                  team: updated.team,
+                  base_style: updated.baseStyle,
+                  bio: updated.bio,
+                  style_notes: updated.styleNotes
+                })
+                .eq('id', fighterId);
+              if (error) throw error;
+
+              await sb.from('revisions').insert([{ fighter_id: fighterId, author, summary }]);
+              closeModal();
+              await loadState();
+              showToast('문서가 DB에 저장되었습니다.');
+              return;
+            } catch (err) {
+              console.error(err);
+              showToast('DB 수정 중 오류가 발생했습니다.');
+              return;
+            }
+          }
+
+          Object.assign(f, updated);
+          f.revisions = f.revisions || [];
+          f.revisions.unshift({ id: 'r-' + Date.now(), timestamp: nowTimestamp(), author, summary });
+          saveLocalState();
+          closeModal();
+          render();
+          showToast('문서가 수정되었습니다.');
+        });
+      }
+
+      function openAddBoutModal(fighterId) {
+        const f = state.fighters.find(x => x.id === fighterId);
+        if (!f) return;
+        openModal(`
+          <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">${escapeHtml(f.name)} — 새 전적 추가</h3>
+            <button data-action="close-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="form-add-bout" class="p-6 space-y-4 text-sm max-h-[80vh] overflow-y-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">경기 결과 *</label>
+                <select name="result" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                  <option value="WIN">승 (WIN)</option>
+                  <option value="LOSS">패 (LOSS)</option>
+                  <option value="DRAW">무승부 (DRAW)</option>
+                  <option value="NC">무효 (NC)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">상대 선수명 *</label>
+                <input name="opponent" required placeholder="예: 김철수" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">승패 방식 *</label>
+                <input name="method" required placeholder="예: TKO (펀치), 서브미션 (암바), 판정 (3-0)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">라운드 / 시간</label>
+                <input name="round" placeholder="예: 2R 01:40" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">대회명 *</label>
+                <input name="event" required placeholder="예: KMMA 아마추어 챌린지 15" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">경기 날짜 *</label>
+                <input type="date" name="date" required value="2026-12-03" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">증빙 영상 링크 (유튜브/인스타그램 등 선택)</label>
+              <input type="url" name="videoUrl" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">등록자 닉네임</label>
+              <input name="author" value="선수본인" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            </div>
+            <div class="pt-2 flex justify-end gap-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">취소</button>
+              <button type="submit" class="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold">전적 등록하기</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('form-add-bout').addEventListener('submit', async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const bout = {
+            result: fd.get('result'),
+            opponent: fd.get('opponent').trim(),
+            method: fd.get('method').trim(),
+            round: fd.get('round').trim(),
+            event: fd.get('event').trim(),
+            date: fd.get('date'),
+            videoUrl: fd.get('videoUrl').trim()
+          };
+          const author = fd.get('author').trim() || '익명';
+
+          if (useSupabase && sb) {
+            try {
+              const { error } = await sb.from('bouts').insert([{
+                fighter_id: fighterId,
+                result: bout.result,
+                opponent: bout.opponent,
+                method: bout.method,
+                round: bout.round,
+                event: bout.event,
+                bout_date: bout.date,
+                video_url: bout.videoUrl
+              }]);
+              if (error) throw error;
+
+              await sb.from('revisions').insert([{
+                fighter_id: fighterId,
+                author,
+                summary: `전적 추가: vs ${bout.opponent} (${bout.event})`
+              }]);
+
+              closeModal();
+              await loadState();
+              showToast('새 전적이 DB에 등록되었습니다!');
+              return;
+            } catch (err) {
+              console.error(err);
+              showToast('전적 DB 저장 중 오류가 발생했습니다.');
+              return;
+            }
+          }
+
+          f.bouts = f.bouts || [];
+          f.bouts.unshift({ id: 'b-' + Date.now(), ...bout });
+          f.revisions = f.revisions || [];
+          f.revisions.unshift({
+            id: 'r-' + Date.now(),
+            timestamp: nowTimestamp(),
+            author,
+            summary: `전적 추가: vs ${bout.opponent} (${bout.event})`
+          });
+          saveLocalState();
+          closeModal();
+          render();
+          showToast('새 전적이 등록되었습니다!');
+        });
+      }
+
+      function openDbConfigModal() {
+        const cur = getDbConfig() || { url: '', key: '' };
+        openModal(`
+          <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">Supabase DB 연결 설정</h3>
+            <button data-action="close-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="form-db-config" class="p-6 space-y-4 text-sm">
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Supabase 대시보드 <strong>Project Settings → API</strong>에서 확인한 URL과 anon public key를 입력하면 즉시 실제 DB와 연결됩니다.
+              Cloudflare Pages 등에 배포할 때는 HTML 코드 상단의 <code class="text-rose-400">HARDCODED_SUPABASE_URL</code>에 직접 넣으세요.
+            </p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Project URL</label>
+              <input name="url" type="url" value="${escapeHtml(cur.url)}" placeholder="https://xxxx.supabase.co" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">anon public key</label>
+              <input name="key" value="${escapeHtml(cur.key)}" placeholder="eyJhbGciOi..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            </div>
+            <div class="pt-2 flex justify-between items-center gap-2">
+              <button type="button" id="btn-clear-db-cfg" class="text-xs text-slate-400 hover:text-rose-400 underline">연결 해제 (로컬 모드)</button>
+              <div class="flex gap-2">
+                <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">취소</button>
+                <button type="submit" class="px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold">연결 저장</button>
+              </div>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('form-db-config').addEventListener('submit', async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const url = fd.get('url').trim();
+          const key = fd.get('key').trim();
+          try {
+            localStorage.setItem(DB_CONFIG_KEY, JSON.stringify({ url, key }));
+          } catch (err) {}
+          closeModal();
+          initSupabase();
+          state.view = 'home';
+          await loadState();
+          showToast('Supabase DB 연결 설정을 적용했습니다.');
+        });
+
+        document.getElementById('btn-clear-db-cfg').addEventListener('click', async () => {
+          try {
+            localStorage.removeItem(DB_CONFIG_KEY);
+          } catch (err) {}
+          closeModal();
+          initSupabase();
+          state.view = 'home';
+          await loadState();
+          showToast('로컬 체험 모드로 전환했습니다.');
+        });
+      }
+
+      // Event Delegation
+      document.addEventListener('click', async e => {
+        const target = e.target.closest('[data-action]');
+        if (!target) {
+          if (e.target.id === 'modal-backdrop') closeModal();
+          return;
+        }
+        const action = target.getAttribute('data-action');
+        if (action === 'close-modal') closeModal();
+        else if (action === 'open-new-fighter') openNewFighterModal();
+        else if (action === 'go-home') { state.view = 'home'; render(); }
+        else if (action === 'go-directory') { state.view = 'directory'; render(); }
+        else if (action === 'go-recent') { state.view = 'recent'; render(); }
+        else if (action === 'view-fighter') {
+          state.view = 'fighter';
+          state.selectedFighterId = target.getAttribute('data-id');
+          state.fighterTab = 'overview';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'switch-fighter-tab') {
+          state.fighterTab = target.getAttribute('data-tab');
+          render();
+        } else if (action === 'open-edit-fighter') {
+          openEditFighterModal(target.getAttribute('data-id'));
+        } else if (action === 'open-add-bout') {
+          openAddBoutModal(target.getAttribute('data-id'));
+        } else if (action === 'toggle-verify') {
+          const fId = target.getAttribute('data-id');
+          if (useSupabase && sb) {
+            try {
+              const { error } = await sb.from('fighters').update({ verified: true }).eq('id', fId);
+              if (error) throw error;
+              await sb.from('revisions').insert([{
+                fighter_id: fId,
+                author: '커뮤니티',
+                summary: '경기 증빙 확인 후 커뮤니티 검증 배지 부여'
+              }]);
+              await loadState();
+              showToast('커뮤니티 검증 상태로 전환되었습니다.');
+            } catch (err) {
+              showToast('DB 업데이트 실패');
+            }
+            return;
+          }
+          const f = state.fighters.find(x => x.id === fId);
+          if (f) {
+            f.verified = true;
+            f.revisions.unshift({
+              id: 'r-' + Date.now(),
+              timestamp: nowTimestamp(),
+              author: '커뮤니티',
+              summary: '경기 증빙 확인 후 커뮤니티 검증 배지 부여'
+            });
+            saveLocalState();
+            render();
+            showToast('커뮤니티 검증 상태로 전환되었습니다.');
+          }
+        } else if (action === 'delete-bout') {
+          const fId = target.getAttribute('data-fighter');
+          const bId = target.getAttribute('data-bout');
+          const f = state.fighters.find(x => x.id === fId);
+          const removed = f ? (f.bouts || []).find(b => b.id === bId) : null;
+
+          if (useSupabase && sb) {
+            try {
+              const { error } = await sb.from('bouts').delete().eq('id', bId);
+              if (error) throw error;
+              await sb.from('revisions').insert([{
+                fighter_id: fId,
+                author: '편집자',
+                summary: `전적 삭제: vs ${removed ? removed.opponent : ''}`
+              }]);
+              await loadState();
+              showToast('전적이 삭제되었습니다.');
+            } catch (err) {
+              showToast('DB 삭제 실패');
+            }
+            return;
+          }
+
+          if (f) {
+            f.bouts = f.bouts.filter(b => b.id !== bId);
+            f.revisions.unshift({
+              id: 'r-' + Date.now(),
+              timestamp: nowTimestamp(),
+              author: '편집자',
+              summary: `전적 삭제: vs ${removed ? removed.opponent : ''}`
+            });
+            saveLocalState();
+            render();
+            showToast('전적이 삭제되었습니다.');
+          }
+        }
+      });
+
+      // Top & Footer Listeners
+      document.getElementById('btn-home').addEventListener('click', () => { state.view = 'home'; render(); });
+      document.getElementById('nav-directory').addEventListener('click', () => { state.view = 'directory'; render(); });
+      document.getElementById('nav-recent').addEventListener('click', () => { state.view = 'recent'; render(); });
+      document.getElementById('btn-new-fighter').addEventListener('click', openNewFighterModal);
+      document.getElementById('btn-db-config').addEventListener('click', openDbConfigModal);
+
+      ['global-search', 'mobile-search'].forEach(id => {
+        document.getElementById(id).addEventListener('input', e => {
+          state.searchQuery = e.target.value;
+          if (state.view === 'fighter' || state.view === 'recent') {
+            state.view = 'home';
+          }
+          render();
+        });
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state.fighters, null, 2));
+        const a = document.createElement('a');
+        a.setAttribute('href', dataStr);
+        a.setAttribute('download', 'amateur_mma_wiki_backup.json');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('전적 데이터를 JSON 파일로 백업했습니다.');
+      });
+
+      document.getElementById('btn-reset-data').addEventListener('click', () => {
+        if (useSupabase) {
+          showToast('Supabase DB 모드에서는 초기화를 지원하지 않습니다.');
+          return;
+        }
+        state.fighters = JSON.parse(JSON.stringify(INITIAL_DATA.fighters));
+        saveLocalState();
+        state.view = 'home';
+        render();
+        showToast('초기 샘플 데이터로 복원되었습니다.');
+      });
+
+      initSupabase();
+      loadState();
+    })();
+  </script>
+</body>
+</html>
